@@ -1,343 +1,1065 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Field Exposure & Dynamic Range Calculator</title>
-    <link rel="icon" href="icon.png" type="image/png">
-    <link rel="apple-touch-icon" href="icon.png">
-    <style>
-        :root {
-            --bg-color: #121212;
-            --card-bg: #1e1e1e;
-            --accent-color: #3b82f6;
-            --accent-hover: #2563eb;
-            --success-color: #10b981;
-            --success-hover: #059669;
-            --text-color: #e5e7eb;
-            --text-muted: #9ca3af;
-            --border-color: #374151;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Camera Geek™ Studio | Print, Exposure, FOV &amp; Triangle</title>
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
+  <!-- PWA & Mobile Install Metadata -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#141414">
+  <meta name="description" content="Camera Geek™ offline studio: 300 DPI print resolution, native aspect-ratio frames, ND/astro exposure, interactive exposure triangle, and camera FOV calculator.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Camera Geek Calc">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 
-        .container {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 24px;
-            width: 100%;
-            max-width: 500px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-        }
-
-        h1 {
-            font-size: 1.25rem;
-            margin-top: 0;
-            margin-bottom: 20px;
-            text-align: center;
-            color: var(--text-color);
-            font-weight: 600;
-            letter-spacing: 0.5px;
-        }
-
-        .input-group {
-            margin-bottom: 16px;
-        }
-
-        label {
-            display: block;
-            font-size: 0.875rem;
-            margin-bottom: 6px;
-            color: var(--text-muted);
-        }
-
-        select, input {
-            width: 100%;
-            padding: 10px 12px;
-            background-color: #2a2a2a;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            color: var(--text-color);
-            font-size: 1rem;
-            box-sizing: border-box;
-            transition: border-color 0.2s;
-        }
-
-        select:focus, input:focus {
-            outline: none;
-            border-color: var(--accent-color);
-        }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            background-color: var(--accent-color);
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 1rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: background-color 0.2s;
-            margin-top: 8px;
-        }
-
-        button:hover {
-            background-color: var(--accent-hover);
-        }
-
-        .btn-success {
-            background-color: var(--success-color);
-        }
-
-        .btn-success:hover {
-            background-color: var(--success-hover);
-        }
-
-        .results {
-            margin-top: 24px;
-            padding-top: 16px;
-            border-top: 1px solid var(--border-color);
-        }
-
-        .result-item {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 10px;
-            font-size: 0.95rem;
-        }
-
-        .result-label {
-            color: var(--text-muted);
-        }
-
-        .result-value {
-            font-weight: 600;
-            color: var(--text-color);
-        }
-
-        .highlight-rec {
-            background-color: rgba(59, 130, 246, 0.1);
-            border-left: 4px solid var(--accent-color);
-            padding: 10px 12px;
-            border-radius: 0 6px 6px 0;
-            font-size: 0.875rem;
-            margin-top: 16px;
-            color: var(--text-color);
-        }
-
-        .gemini-link-btn {
-            display: block;
-            text-align: center;
-            width: 100%;
-            padding: 10px 12px;
-            background-color: #2a2a2a;
-            color: var(--accent-color);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: 500;
-            box-sizing: border-box;
-            margin-top: 12px;
-            transition: background-color 0.2s;
-        }
-
-        .gemini-link-btn:hover {
-            background-color: #333333;
-        }
-    </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark">
+          <img src="./icon-192.png" alt="Camera Geek™ by Wise Impressions" width="40" height="40">
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title"><span class="brand-cam">CAMERA</span> <span class="brand-geek">GEEK<sup>&trade;</sup></span></h1>
+          <p class="brand-sub">BY WISE IMPRESSIONS &bull; FIELD &amp; PRINT STUDIO</p>
+        </div>
+      </div>
 
-<div class="container">
-    <h1>Field Exposure & Dynamic Range Calculator</h1>
-    
-    <div class="input-group">
-        <label for="sceneType">Scene Type</label>
-        <select id="sceneType">
-            <option value="sunset">Sunset / High Contrast</option>
-            <option value="waterfall">Waterfall / Moving Water</option>
-            <option value="landscape">General Landscape</option>
-            <option value="nightscape">Nightscape / Astro</option>
-        </select>
+      <div class="header-actions">
+        <button id="installBtn" class="btn-pill gold" type="button" hidden title="Install as an App">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span id="installBtnText">Install</span>
+        </button>
+
+        <button id="openDpiTableBtn" class="btn-pill" type="button" title="Minimum DPI &amp; Viewing Distance Guide">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <line x1="3" y1="9" x2="21" y2="9"/>
+            <line x1="3" y1="15" x2="21" y2="15"/>
+            <line x1="9" y1="3" x2="9" y2="21"/>
+          </svg>
+          <span class="dpi-btn-label">DPI Table</span>
+        </button>
+
+        <button id="unitToggleBtn" class="btn-pill" type="button" title="Toggle Inches / Centimeters">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/>
+            <path d="m14.5 12.5 2-2"/>
+            <path d="m11.5 9.5 2-2"/>
+            <path d="m8.5 6.5 2-2"/>
+            <path d="m17.5 15.5 2-2"/>
+          </svg>
+          <span id="unitToggleText">in</span>
+        </button>
+
+        <button id="openGuideBtn" class="btn-pill btn-icon" type="button" aria-label="Print &amp; Install Guide" title="Print &amp; Install Guide">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Install Prompt Banner -->
+    <div id="installBanner" class="install-banner" role="region" aria-label="Install App">
+      <div id="installBannerCopy" class="install-banner-copy">
+        <strong>Install PhotoPrint Calc</strong> on your PC, Mac, or Phone for offline studio use.
+      </div>
+      <div class="install-banner-actions">
+        <button id="bannerInstallBtn" class="btn-pill gold" type="button">Install App</button>
+        <button id="dismissBannerBtn" class="btn-pill" type="button" aria-label="Dismiss">Later</button>
+      </div>
     </div>
 
-    <div class="input-group">
-        <label for="baseShutter">Base Shutter Speed (seconds)</label>
-        <input type="text" id="baseShutter" value="1/15" placeholder="e.g. 1/15 or 2">
+    <!-- Update Ready Banner -->
+    <div id="updateBanner" class="install-banner" role="region" aria-label="App Update Available">
+      <div class="install-banner-copy">
+        <strong>Update Ready:</strong> A newer version of PhotoPrint Calc has been downloaded.
+      </div>
+      <div class="install-banner-actions">
+        <button id="reloadUpdateBtn" class="btn-pill gold" type="button">Reload Now</button>
+        <button id="dismissUpdateBtn" class="btn-pill" type="button" aria-label="Dismiss update">Later</button>
+      </div>
     </div>
 
-    <div class="input-group">
-        <label for="baseAperture">Aperture (f-stop)</label>
-        <input type="text" id="baseAperture" value="f/11" placeholder="e.g. f/11">
+    <!-- Tab Navigation -->
+    <div class="tab-bar-wrap">
+      <div class="tab-bar" role="tablist">
+        <button id="tabInchesToPixels" class="tab-btn active" role="tab" aria-selected="true" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M3 9h18"/>
+            <path d="M9 21V9"/>
+          </svg>
+          <span class="tab-label-long">Print &rarr; Pixels</span>
+          <span class="tab-label-short">Print</span>
+        </button>
+        <button id="tabResolutionToPrint" class="tab-btn" role="tab" aria-selected="false" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <span class="tab-label-long">Pixels &rarr; Print</span>
+          <span class="tab-label-short">Max Print</span>
+        </button>
+        <button id="tabExposure" class="tab-btn" role="tab" aria-selected="false" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/>
+            <path d="M12 20v2"/>
+            <path d="m4.93 4.93 1.41 1.41"/>
+            <path d="m17.66 17.66 1.41 1.41"/>
+            <path d="M2 12h2"/>
+            <path d="M20 12h2"/>
+            <path d="m6.34 17.66-1.41 1.41"/>
+            <path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <span class="tab-label-long">Exposure</span>
+          <span class="tab-label-short">ND / Exp</span>
+        </button>
+        <button id="tabFov" class="tab-btn" role="tab" aria-selected="false" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 7V2h5"/>
+            <path d="M22 7V2h-5"/>
+            <path d="M2 17v5h5"/>
+            <path d="M22 17v5h-5"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <span class="tab-label-long">Field of View</span>
+          <span class="tab-label-short">FOV</span>
+        </button>
+        <button id="tabTriangle" class="tab-btn" role="tab" aria-selected="false" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 3 21 19 3 19"/>
+            <circle cx="12" cy="14" r="1.5"/>
+          </svg>
+          <span class="tab-label-long">Triangle</span>
+          <span class="tab-label-short">Triangle</span>
+        </button>
+      </div>
     </div>
 
-    <div class="input-group">
-        <label for="baseIso">ISO</label>
-        <input type="number" id="baseIso" value="64" placeholder="e.g. 64">
-    </div>
+    <!-- TAB 1: PRINT SIZE TO PIXELS -->
+    <section id="sectionInchesToPixels" class="panel active">
+      <div class="calc-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="2" width="16" height="20" rx="2"/>
+                <line x1="8" y1="6" x2="16" y2="6"/>
+                <line x1="8" y1="10" x2="16" y2="10"/>
+              </svg>
+              Dimension &amp; DPI Inputs
+            </h2>
+            <span id="baseDpiBadge" class="badge">300 DPI</span>
+          </div>
 
-    <div class="input-group" style="border-top: 1px solid var(--border-color); padding-top: 14px; margin-top: 14px;">
-        <label style="font-weight: 600; color: var(--accent-color); margin-bottom: 8px;">Filters & Optics</label>
-        
-        <div style="display: flex; align-items: center; margin-bottom: 10px;">
-            <input type="checkbox" id="cplFilter" style="width: 18px; height: 18px; margin-right: 8px; accent-color: var(--accent-color); cursor: pointer;">
-            <label for="cplFilter" style="font-weight: normal; margin-bottom: 0; cursor: pointer; color: var(--text-color);">Circular Polarizer (CPL) [ +1 Stop ]</label>
-        </div>
+          <span class="section-label">Common Print &amp; Native Aspect Presets</span>
+          <div id="printPresetGrid" class="preset-grid">
+            <button type="button" class="preset-btn" data-w="4" data-h="6">4 &times; 6<span class="sub">3:2 Native</span></button>
+            <button type="button" class="preset-btn" data-w="5" data-h="7">5 &times; 7<span class="sub">Classic</span></button>
+            <button type="button" class="preset-btn" data-w="8" data-h="10">8 &times; 10<span class="sub">4:5 Frame</span></button>
+            <button type="button" class="preset-btn" data-w="8" data-h="12">8 &times; 12<span class="sub">3:2 Native</span></button>
+            <button type="button" class="preset-btn" data-w="11" data-h="14">11 &times; 14<span class="sub">Gallery</span></button>
+            <button type="button" class="preset-btn" data-w="12" data-h="16">12 &times; 16<span class="sub">4:3 Native</span></button>
+            <button type="button" class="preset-btn" data-w="12" data-h="18">12 &times; 18<span class="sub">3:2 Native</span></button>
+            <button type="button" class="preset-btn" data-w="13" data-h="19">13 &times; 19<span class="sub">Super B</span></button>
+            <button type="button" class="preset-btn" data-w="16" data-h="20">16 &times; 20<span class="sub">4:5 Frame</span></button>
+            <button type="button" class="preset-btn" data-w="16" data-h="24">16 &times; 24<span class="sub">3:2 Native</span></button>
+            <button type="button" class="preset-btn" data-w="18" data-h="24">18 &times; 24<span class="sub">4:3 Poster</span></button>
+            <button type="button" class="preset-btn" data-w="24" data-h="36">24 &times; 36<span class="sub">3:2 Wall</span></button>
+          </div>
 
-        <label for="ndFilter">Neutral Density (ND) Filter:</label>
-        <select id="ndFilter" style="margin-bottom: 10px;">
-            <option value="0">None (0 Stops)</option>
-            <option value="3">3-Stop ND (ND8)</option>
-            <option value="6">6-Stop ND (ND64)</option>
-            <option value="10">10-Stop ND (ND1000)</option>
-            <option value="15">15-Stop ND (ND32000)</option>
-        </select>
-
-        <label for="focalLength">Focal Length (mm):</label>
-        <input type="number" id="focalLength" value="24" placeholder="e.g. 24 or 70">
-    </div>
-
-    <div class="input-group">
-        <label for="highlightBias">Highlight Protection Bias (EV)</label>
-        <select id="highlightBias">
-            <option value="-0.3">-1/3 EV (Conservative)</option>
-            <option value="-0.7" selected>-2/3 EV (Standard Sunset/Bright Sky)</option>
-            <option value="-1.0">-1.0 EV (Extreme Contrast)</option>
-            <option value="0.0">0.0 EV (Balanced / Flat Light)</option>
-        </select>
-    </div>
-
-    <button onclick="calculateExposure()">Calculate Adjusted Exposure</button>
-
-    <div class="results" id="resultsSection" style="display: none;">
-        <div class="result-item">
-            <span class="result-label">Recommended Comp:</span>
-            <span class="result-value" id="resComp">-</span>
-        </div>
-        <div class="result-item">
-            <span class="result-label">Target Shutter Speed:</span>
-            <span class="result-value" id="resShutter">-</span>
-        </div>
-        <div class="result-item">
-            <span class="result-label">Suggested Aperture:</span>
-            <span class="result-value" id="resAperture">-</span>
-        </div>
-        <div class="result-item">
-            <span class="result-label">Optimized ISO:</span>
-            <span class="result-value" id="resIso">-</span>
-        </div>
-        <div class="result-item" id="focalResultItem" style="display: none;">
-            <span class="result-label">Max Astro Shutter (Rule):</span>
-            <span class="result-value" id="resAstroShutter">-</span>
-        </div>
-        <div class="highlight-rec" id="resTip">
+          <div class="dim-row">
+            <div class="field">
+              <label for="printWidth">Print Width</label>
+              <div class="input-wrap">
+                <input id="printWidth" class="input-box" type="number" inputmode="decimal" step="0.1" min="0.1" value="13">
+                <span class="input-unit unit-label">in</span>
+              </div>
             </div>
 
-        <button onclick="copyResults()" class="btn-success" style="margin-top: 16px;">Copy Results to Clipboard</button>
-        <a href="https://gemini.google.com" target="_blank" class="gemini-link-btn">💬 Ask Gemini for Field Advice</a>
+            <button id="swapPrintBtn" class="swap-btn" type="button" title="Swap Width &amp; Height" aria-label="Swap Width and Height">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="17 1 21 5 17 9"/>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                <polyline points="7 23 3 19 7 15"/>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+              </svg>
+            </button>
+
+            <div class="field">
+              <label for="printHeight">Print Height</label>
+              <div class="input-wrap">
+                <input id="printHeight" class="input-box" type="number" inputmode="decimal" step="0.1" min="0.1" value="19">
+                <span class="input-unit unit-label">in</span>
+              </div>
+            </div>
+          </div>
+
+          <span class="section-label">Target Print Resolution (DPI / PPI)</span>
+          <div id="dpiPillRow" class="dpi-row">
+            <button type="button" class="dpi-pill" data-dpi="150">150 DPI</button>
+            <button type="button" class="dpi-pill" data-dpi="240">240 DPI</button>
+            <button type="button" class="dpi-pill active" data-dpi="300">300 DPI</button>
+            <button type="button" class="dpi-pill" data-dpi="360">360 DPI</button>
+          </div>
+
+          <div class="sub-controls">
+            <div class="field">
+              <label for="customDpi">Custom DPI</label>
+              <div class="input-wrap">
+                <input id="customDpi" class="input-box" type="number" inputmode="numeric" step="10" min="36" max="1440" value="300">
+                <span class="input-unit">dpi</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="borderInput">Added Border (each side)</label>
+              <div class="input-wrap">
+                <input id="borderInput" class="input-box" type="number" inputmode="decimal" step="0.125" min="0" value="0">
+                <span class="input-unit unit-label">in</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card gold-frame">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+              Required Export Size
+            </h2>
+            <span id="orientationBadge" class="badge">Portrait</span>
+          </div>
+
+          <div class="result-hero">
+            <div class="result-kicker">Exact Pixel Dimensions</div>
+            <div id="pixelResultMain" class="result-main">3,900 &times; 5,700 px</div>
+            <div id="pixelResultSub" class="result-sub">13 &times; 19 in @ 300 DPI</div>
+            <div class="copy-row">
+              <button id="copyDimsSpaceBtn" class="btn-copy" type="button">Copy 3900 &times; 5700</button>
+              <button id="copyDimsXBtn" class="btn-copy" type="button">Copy 3900x5700</button>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Megapixels</div>
+              <div id="metricMp" class="metric-value">22.23 MP</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Aspect Ratio</div>
+              <div id="metricRatio" class="metric-value">13:19 (1:1.46)</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Est. 8-bit TIFF</div>
+              <div id="metricTiff" class="metric-value">63.6 MB</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Est. Print JPEG</div>
+              <div id="metricJpeg" class="metric-value">~11.1 MB</div>
+            </div>
+          </div>
+
+          <div class="preview-stage">
+            <div id="previewMat" class="preview-mat" style="width: 82px; height: 120px;">
+              <div id="previewLabel" class="preview-label">13 &times; 19 in</div>
+            </div>
+          </div>
+
+          <div class="sensor-check-row">
+            <label for="cameraSensorSelect" class="section-label">Compare Against Your Camera Sensor</label>
+            <select id="cameraSensorSelect" class="select-box">
+              <option value="24mp_32" selected>24 MP Full-Frame / APS-C (6000 &times; 4000 &bull; 3:2)</option>
+              <option value="33mp_32">33 MP Full-Frame (7008 &times; 4672 &bull; 3:2)</option>
+              <option value="40mp_32">40 MP APS-C (7728 &times; 5152 &bull; 3:2)</option>
+              <option value="45mp_32">45 MP Full-Frame (8256 &times; 5504 &bull; 3:2)</option>
+              <option value="61mp_32">61 MP Full-Frame (9504 &times; 6336 &bull; 3:2)</option>
+              <option value="20mp_43">20 MP Micro Four Thirds (5184 &times; 3888 &bull; 4:3)</option>
+              <option value="12mp_43">12 MP Smartphone (4000 &times; 3000 &bull; 4:3)</option>
+              <option value="48mp_43">48 MP Smartphone High-Res (8000 &times; 6000 &bull; 4:3)</option>
+              <option value="100mp_43">100 MP Medium Format (11648 &times; 8736 &bull; 4:3)</option>
+            </select>
+          </div>
+
+          <div id="sensorCallout" class="status-callout ok">
+            <span>Checking against selected camera resolution...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RESOLUTION TO MAX PRINT -->
+    <section id="sectionResolutionToPrint" class="panel">
+      <div class="calc-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+              Image Pixel Dimensions
+            </h2>
+            <span id="sourceMpBadge" class="badge">45.4 MP</span>
+          </div>
+
+          <span class="section-label">Universal Camera &amp; Sensor Presets</span>
+          <div id="resPresetGrid" class="preset-grid">
+            <button type="button" class="preset-btn active" data-pw="6000" data-ph="4000">24 MP (3:2)<span class="sub">6000&times;4000</span></button>
+            <button type="button" class="preset-btn" data-pw="7008" data-ph="4672">33 MP (3:2)<span class="sub">7008&times;4672</span></button>
+            <button type="button" class="preset-btn" data-pw="8256" data-ph="5504">45 MP (3:2)<span class="sub">8256&times;5504</span></button>
+            <button type="button" class="preset-btn" data-pw="9504" data-ph="6336">61 MP (3:2)<span class="sub">9504&times;6336</span></button>
+            <button type="button" class="preset-btn" data-pw="5184" data-ph="3888">20 MP (4:3)<span class="sub">5184&times;3888</span></button>
+            <button type="button" class="preset-btn" data-pw="8000" data-ph="6000">48 MP (4:3)<span class="sub">8000&times;6000</span></button>
+            <button type="button" class="preset-btn" data-pw="4000" data-ph="4000">16 MP (1:1)<span class="sub">4000&times;4000</span></button>
+            <button type="button" class="preset-btn" data-pw="3840" data-ph="2160">4K (16:9)<span class="sub">3840&times;2160</span></button>
+          </div>
+
+          <div class="dim-row">
+            <div class="field">
+              <label for="pxWidth">Pixel Width</label>
+              <div class="input-wrap">
+                <input id="pxWidth" class="input-box" type="number" inputmode="numeric" step="1" min="1" value="8256">
+                <span class="input-unit">px</span>
+              </div>
+            </div>
+
+            <button id="swapPxBtn" class="swap-btn" type="button" title="Swap Pixel Width &amp; Height" aria-label="Swap Pixel Width and Height">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="17 1 21 5 17 9"/>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                <polyline points="7 23 3 19 7 15"/>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+              </svg>
+            </button>
+
+            <div class="field">
+              <label for="pxHeight">Pixel Height</label>
+              <div class="input-wrap">
+                <input id="pxHeight" class="input-box" type="number" inputmode="numeric" step="1" min="1" value="5504">
+                <span class="input-unit">px</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Total Pixels</div>
+              <div id="pxTotalMetric" class="metric-value">45.44 MP</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Native Aspect</div>
+              <div id="pxRatioMetric" class="metric-value">3:2 (1.50:1)</div>
+            </div>
+          </div>
+
+          <span class="section-label">Frames Fitting @ 300 DPI (Native Ratio Highlighted First)</span>
+          <div id="frameFitList" class="fit-list"></div>
+        </div>
+
+        <div class="card gold-frame">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9V2h12v7"/>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                <rect x="6" y="14" width="12" height="8"/>
+              </svg>
+              Maximum Print Sizes
+            </h2>
+            <span id="pxOrientBadge" class="badge">Landscape</span>
+          </div>
+
+          <div id="tierList" class="tier-list"></div>
+
+          <div id="pxAdviceCallout" class="status-callout ok">
+            <span>Ready for gallery exhibition printing.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FIELD EXPOSURE & DYNAMIC RANGE -->
+    <section id="sectionExposure" class="panel">
+      <div class="calc-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2"/>
+                <path d="M12 20v2"/>
+                <path d="M2 12h2"/>
+                <path d="M20 12h2"/>
+              </svg>
+              Exposure &amp; Filter Inputs
+            </h2>
+            <span id="expStopsBadge" class="badge">+0 Stops</span>
+          </div>
+
+          <div class="exp-field-stack">
+            <div class="field">
+              <label for="expSceneType">Scene Type</label>
+              <select id="expSceneType" class="select-box">
+                <option value="sunset">Sunset / High Contrast</option>
+                <option value="waterfall">Waterfall / Moving Water</option>
+                <option value="landscape">General Landscape</option>
+                <option value="nightscape">Nightscape / Astro</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="expBaseShutter">Base Shutter Speed (seconds)</label>
+              <div class="input-wrap">
+                <input id="expBaseShutter" class="input-box" type="text" value="1/15" placeholder="e.g. 1/15 or 2">
+                <span class="input-unit">sec</span>
+              </div>
+            </div>
+
+            <div class="sub-controls">
+              <div class="field">
+                <label for="expBaseAperture">Aperture (f-stop)</label>
+                <input id="expBaseAperture" class="input-box input-plain" type="text" value="f/11" placeholder="e.g. f/11">
+              </div>
+
+              <div class="field">
+                <label for="expBaseIso">ISO</label>
+                <input id="expBaseIso" class="input-box input-plain" type="number" inputmode="numeric" min="25" max="409600" value="64" placeholder="e.g. 64">
+              </div>
+            </div>
+          </div>
+
+          <div class="exp-divider">
+            <span class="section-label">Filters &amp; Optics</span>
+
+            <label class="exp-check-row" for="expCplFilter">
+              <input type="checkbox" id="expCplFilter">
+              <span>Circular Polarizer (CPL) <strong class="exp-stop-tag">+1 Stop</strong></span>
+            </label>
+
+            <div class="sub-controls">
+              <div class="field">
+                <label for="expNdFilter">Neutral Density (ND)</label>
+                <select id="expNdFilter" class="select-box">
+                  <option value="0">None (0 Stops)</option>
+                  <option value="3">3-Stop ND (ND8)</option>
+                  <option value="6">6-Stop ND (ND64)</option>
+                  <option value="10">10-Stop ND (ND1000)</option>
+                  <option value="15">15-Stop ND (ND32000)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="expFocalLength">Focal Length</label>
+                <div class="input-wrap">
+                  <input id="expFocalLength" class="input-box" type="number" inputmode="numeric" min="1" max="2000" value="24" placeholder="24">
+                  <span class="input-unit">mm</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field exp-bias-wrap">
+            <label for="expHighlightBias">Highlight Protection Bias (EV)</label>
+            <select id="expHighlightBias" class="select-box">
+              <option value="-0.3">-1/3 EV (Conservative)</option>
+              <option value="-0.7" selected>-2/3 EV (Standard Sunset / Bright Sky)</option>
+              <option value="-1.0">-1.0 EV (Extreme Contrast)</option>
+              <option value="0.0">0.0 EV (Balanced / Flat Light)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card gold-frame">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+              Adjusted Field Exposure
+            </h2>
+            <span id="expSceneBadge" class="badge">Sunset</span>
+          </div>
+
+          <div class="result-hero">
+            <div class="result-kicker">Target Shutter Speed</div>
+            <div id="expResShutter" class="result-main">1/24s</div>
+            <div id="expResSub" class="result-sub">Base 1/15s &bull; -0.7 EV &bull; +0 Stops</div>
+            <div class="copy-row">
+              <button id="expCopyBtn" class="btn-copy" type="button">Copy Exposure Results</button>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Highlight Comp</div>
+              <div id="expResComp" class="metric-value">-0.7 EV</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Filter Comp</div>
+              <div id="expResStops" class="metric-value">+0 Stops</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Aperture</div>
+              <div id="expResAperture" class="metric-value">f/11</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">ISO</div>
+              <div id="expResIso" class="metric-value">64</div>
+            </div>
+          </div>
+
+          <div id="expAstroBox" class="tier-card featured" style="display: none; margin-bottom: 14px;">
+            <div class="tier-meta">
+              <h4>Max Astro Shutter (500 Rule)</h4>
+              <p>Keep exposure under this limit to minimize star trailing</p>
+            </div>
+            <div class="tier-size">
+              <div id="expResAstro" class="dims">~21s max</div>
+              <div id="expResFocalNote" class="alt">@ 24 mm</div>
+            </div>
+          </div>
+
+          <div id="expTipCallout" class="status-callout ok">
+            <span><strong>Tip:</strong> Watch the live histogram closely.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FIELD OF VIEW (CAMERA & LENS) -->
+    <section id="sectionFov" class="panel">
+      <div class="calc-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 7V2h5"/>
+                <path d="M22 7V2h-5"/>
+                <path d="M2 17v5h5"/>
+                <path d="M22 17v5h-5"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              Camera Body &amp; Lens
+            </h2>
+            <span id="fovCropBadge" class="badge">1.00&times; Crop</span>
+          </div>
+
+          <div class="exp-field-stack">
+            <div class="sub-controls" style="margin-top: 0;">
+              <div class="field">
+                <label for="fovBrandSelect">Brand / Format</label>
+                <select id="fovBrandSelect" class="select-box"></select>
+              </div>
+
+              <div class="field">
+                <label for="fovModelSelect">Camera Model</label>
+                <select id="fovModelSelect" class="select-box"></select>
+              </div>
+            </div>
+
+            <div id="fovCustomSensorRow" class="sub-controls" hidden style="margin-top: 0;">
+              <div class="field">
+                <label for="fovSensorW">Sensor Width (mm)</label>
+                <div class="input-wrap">
+                  <input id="fovSensorW" class="input-box" type="number" inputmode="decimal" step="0.1" min="1" max="150" value="36">
+                  <span class="input-unit">mm</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="fovSensorH">Sensor Height (mm)</label>
+                <div class="input-wrap">
+                  <input id="fovSensorH" class="input-box" type="number" inputmode="decimal" step="0.1" min="1" max="150" value="24">
+                  <span class="input-unit">mm</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="exp-divider">
+            <span class="section-label">Common Focal Lengths</span>
+            <div id="fovPresetGrid" class="preset-grid fov-presets">
+              <button type="button" class="preset-btn" data-fl="14">14 mm<span class="sub">Ultra-Wide</span></button>
+              <button type="button" class="preset-btn" data-fl="16">16 mm<span class="sub">Wide Astro</span></button>
+              <button type="button" class="preset-btn" data-fl="20">20 mm<span class="sub">Nightscape</span></button>
+              <button type="button" class="preset-btn active" data-fl="24">24 mm<span class="sub">Landscape</span></button>
+              <button type="button" class="preset-btn" data-fl="35">35 mm<span class="sub">Story</span></button>
+              <button type="button" class="preset-btn" data-fl="50">50 mm<span class="sub">Standard</span></button>
+              <button type="button" class="preset-btn" data-fl="70">70 mm<span class="sub">Mid-Tele</span></button>
+              <button type="button" class="preset-btn" data-fl="85">85 mm<span class="sub">Portrait</span></button>
+              <button type="button" class="preset-btn" data-fl="105">105 mm<span class="sub">Detail</span></button>
+              <button type="button" class="preset-btn" data-fl="135">135 mm<span class="sub">Tele</span></button>
+              <button type="button" class="preset-btn" data-fl="200">200 mm<span class="sub">Comp.</span></button>
+              <button type="button" class="preset-btn" data-fl="400">400 mm<span class="sub">Wildlife</span></button>
+            </div>
+
+            <div class="sub-controls" style="margin-top: 0;">
+              <div class="field">
+                <label for="fovFocalInput">Lens Focal Length</label>
+                <div class="input-wrap">
+                  <input id="fovFocalInput" class="input-box" type="number" inputmode="decimal" step="1" min="1" max="2000" value="24">
+                  <span class="input-unit">mm</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="fovDistanceInput">Subject Distance</label>
+                <div class="input-wrap">
+                  <input id="fovDistanceInput" class="input-box" type="number" inputmode="decimal" step="1" min="0.5" max="100000" value="50">
+                  <span id="fovDistUnit" class="input-unit">ft</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="fov-slider-row">
+              <input id="fovFocalSlider" class="fov-slider" type="range" min="10" max="600" step="1" value="24" aria-label="Focal Length Slider">
+              <button id="fovDistToggleBtn" class="btn-pill" type="button" title="Toggle Feet / Meters">ft / m</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card gold-frame">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="m2 4 20 16"/>
+                <path d="m22 4-20 16"/>
+              </svg>
+              Angle &amp; Frame Coverage
+            </h2>
+            <span id="fovSensorDimBadge" class="badge">35.9 &times; 23.9 mm</span>
+          </div>
+
+          <div class="result-hero">
+            <div class="result-kicker">Horizontal &times; Vertical Field of View</div>
+            <div id="fovMainResult" class="result-main">73.7&deg; &times; 53.1&deg;</div>
+            <div id="fovSubResult" class="result-sub">84.1&deg; Diagonal &bull; 24 mm (Equiv: 24.0 mm)</div>
+            <div class="copy-row">
+              <button id="fovCopyBtn" class="btn-copy" type="button">Copy FOV Results</button>
+              <button id="fovSendToExpBtn" class="btn-pill" type="button">Send to Exposure &rarr;</button>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">35mm Equivalent</div>
+              <div id="fovMetricEquiv" class="metric-value">24.0 mm</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Diagonal Angle</div>
+              <div id="fovMetricDiag" class="metric-value">84.1&deg;</div>
+            </div>
+            <div class="metric-box">
+              <div id="fovCoverageLabel" class="metric-label">Coverage @ 50 ft</div>
+              <div id="fovMetricCoverage" class="metric-value">75.0 &times; 50.0 ft</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Astro 500 Rule (Crop)</div>
+              <div id="fovMetricAstro" class="metric-value">~21s max</div>
+            </div>
+          </div>
+
+          <div class="preview-stage fov-stage">
+            <div class="fov-compare-wrap">
+              <div id="fovFfGuide" class="fov-ff-guide">
+                <span class="fov-guide-tag">35mm Full-Frame Ref</span>
+                <div id="fovSensorBox" class="preview-mat fov-sensor-box">
+                  <div id="fovStageLabel" class="preview-label">1.00&times; Sensor</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="fovCallout" class="status-callout ok">
+            <span><strong>Wide Landscape:</strong> Ideal for sweeping skies, foreground depth, and nightscapes.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: INTERACTIVE EXPOSURE TRIANGLE -->
+    <section id="sectionTriangle" class="panel">
+      <div class="calc-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 3 21 19 3 19"/>
+                <circle cx="12" cy="14" r="1.5"/>
+              </svg>
+              Exposure Triangle Controls
+            </h2>
+            <span id="triEvBadge" class="badge">EV₁₀₀ 15.0</span>
+          </div>
+
+          <span class="section-label">Quick Scene Lighting Presets</span>
+          <div id="triPresetGrid" class="preset-grid">
+            <button type="button" class="preset-btn" data-a="21" data-t="39" data-s="0">Snow / Beach<span class="sub">EV 16</span></button>
+            <button type="button" class="preset-btn active" data-a="21" data-t="36" data-s="0">Sunny 16<span class="sub">EV 15</span></button>
+            <button type="button" class="preset-btn" data-a="15" data-t="33" data-s="0">Open Shade<span class="sub">EV 12</span></button>
+            <button type="button" class="preset-btn" data-a="15" data-t="30" data-s="0">Golden Hour<span class="sub">EV 11</span></button>
+            <button type="button" class="preset-btn" data-a="6" data-t="27" data-s="0">Indoor / Dim<span class="sub">EV 7</span></button>
+            <button type="button" class="preset-btn" data-a="9" data-t="15" data-s="0">Blue Hour<span class="sub">EV 4</span></button>
+            <button type="button" class="preset-btn" data-a="6" data-t="18" data-s="6">Night Street<span class="sub">EV 2</span></button>
+            <button type="button" class="preset-btn" data-a="6" data-t="3" data-s="15">Milky Way<span class="sub">EV -6</span></button>
+          </div>
+
+          <div class="tri-controls-bar">
+            <label class="exp-check-row tri-lock-toggle" for="triLockEv">
+              <input type="checkbox" id="triLockEv" checked>
+              <span>Lock Exposure (EV) <strong class="exp-stop-tag">Equivalent Stops</strong></span>
+            </label>
+
+            <div class="tri-step-toggle" role="group" aria-label="Stop Increment">
+              <button id="triStepThirdBtn" type="button" class="dpi-pill active" data-step="1">1/3 Stop</button>
+              <button id="triStepFullBtn" type="button" class="dpi-pill" data-step="3">Full Stop</button>
+            </div>
+          </div>
+
+          <div id="triCompensateRow" class="tri-comp-row">
+            <span class="section-label" style="margin-bottom: 6px;">When Locked, Auto-Shift:</span>
+            <div class="dpi-row tri-comp-pills">
+              <button type="button" class="dpi-pill active" data-comp="shutter">Shutter Speed</button>
+              <button type="button" class="dpi-pill" data-comp="aperture">Aperture</button>
+              <button type="button" class="dpi-pill" data-comp="iso">ISO</button>
+            </div>
+          </div>
+
+          <div class="tri-sliders">
+            <!-- Aperture Slider -->
+            <div class="tri-slider-card">
+              <div class="tri-slider-head">
+                <span class="tri-slider-name">Aperture (N)</span>
+                <strong id="triApertureVal" class="tri-slider-readout">f/16</strong>
+              </div>
+              <input id="triApertureSlider" class="fov-slider tri-range" type="range" min="0" max="24" step="1" value="21" aria-label="Aperture Slider">
+              <div class="tri-tradeoff">
+                <span>Shallow Blur (f/1.4)</span>
+                <strong id="triApertureCue" class="tri-cue-mid">Deep Sharpness</strong>
+                <span>Deep Sharpness (f/22)</span>
+              </div>
+            </div>
+
+            <!-- Shutter Speed Slider -->
+            <div class="tri-slider-card">
+              <div class="tri-slider-head">
+                <span class="tri-slider-name">Shutter Speed (t)</span>
+                <strong id="triShutterVal" class="tri-slider-readout">1/125s</strong>
+              </div>
+              <input id="triShutterSlider" class="fov-slider tri-range" type="range" min="0" max="51" step="1" value="36" aria-label="Shutter Speed Slider">
+              <div class="tri-tradeoff">
+                <span>Motion Blur (30s)</span>
+                <strong id="triShutterCue" class="tri-cue-mid">Crisp Handheld</strong>
+                <span>Frozen (1/4000s)</span>
+              </div>
+            </div>
+
+            <!-- ISO Slider -->
+            <div class="tri-slider-card">
+              <div class="tri-slider-head">
+                <span class="tri-slider-name">ISO Sensitivity (S)</span>
+                <strong id="triIsoVal" class="tri-slider-readout">ISO 100</strong>
+              </div>
+              <input id="triIsoSlider" class="fov-slider tri-range" type="range" min="0" max="24" step="1" value="0" aria-label="ISO Slider">
+              <div class="tri-tradeoff">
+                <span>Clean Detail (100)</span>
+                <strong id="triIsoCue" class="tri-cue-mid">Cleanest RAW</strong>
+                <span>High Noise (25600)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card gold-frame">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 3 21 19 3 19"/>
+              </svg>
+              Visual Exposure Balance
+            </h2>
+            <span id="triLockBadge" class="badge">EV Locked</span>
+          </div>
+
+          <div class="tri-svg-stage">
+            <svg id="triDiagramSvg" viewBox="0 0 320 250" width="100%" height="230" role="img" aria-label="Interactive Exposure Triangle Diagram">
+              <!-- Outer Reference Triangle -->
+              <polygon points="160,34 46,204 274,204" fill="rgba(197, 160, 89, 0.05)" stroke="rgba(214, 195, 154, 0.35)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <!-- Dynamic Exposure Polygon -->
+              <polygon id="triDynamicPoly" points="160,60 72,190 248,190" fill="rgba(197, 160, 89, 0.2)" stroke="#C5A059" stroke-width="2.5" stroke-linejoin="round"/>
+              <!-- Vertex Nodes -->
+              <circle id="triNodeAperture" cx="160" cy="34" r="10" fill="#141414" stroke="#C5A059" stroke-width="2.5"/>
+              <circle id="triNodeShutter" cx="46" cy="204" r="10" fill="#141414" stroke="#C5A059" stroke-width="2.5"/>
+              <circle id="triNodeIso" cx="274" cy="204" r="10" fill="#141414" stroke="#C5A059" stroke-width="2.5"/>
+              <!-- Center EV100 Readout -->
+              <circle cx="160" cy="144" r="34" fill="#141414" stroke="#D6C39A" stroke-width="1.5"/>
+              <text x="160" y="137" text-anchor="middle" fill="#B6B0A4" font-size="9" font-weight="700" letter-spacing="1">EV₁₀₀</text>
+              <text id="triSvgEvText" x="160" y="156" text-anchor="middle" fill="#C5A059" font-size="16" font-weight="800">15.0</text>
+              <!-- Vertex Labels -->
+              <text x="160" y="16" text-anchor="middle" fill="#F7F5F0" font-size="10" font-weight="700">APERTURE</text>
+              <text id="triSvgAperture" x="160" y="29" text-anchor="middle" fill="#C5A059" font-size="11" font-weight="800" dy="-16"></text>
+              <text id="triSvgApertureLabel" x="198" y="38" text-anchor="start" fill="#C5A059" font-size="11" font-weight="800">f/16</text>
+
+              <text x="46" y="226" text-anchor="middle" fill="#F7F5F0" font-size="10" font-weight="700">SHUTTER</text>
+              <text id="triSvgShutterLabel" x="46" y="241" text-anchor="middle" fill="#C5A059" font-size="11" font-weight="800">1/125s</text>
+
+              <text x="274" y="226" text-anchor="middle" fill="#F7F5F0" font-size="10" font-weight="700">ISO</text>
+              <text id="triSvgIsoLabel" x="274" y="241" text-anchor="middle" fill="#C5A059" font-size="11" font-weight="800">100</text>
+            </svg>
+          </div>
+
+          <div class="result-hero" style="margin-top: 14px;">
+            <div class="result-kicker">Equivalent Exposure Readout</div>
+            <div id="triMainSummary" class="result-main">f/16 &bull; 1/125s &bull; ISO 100</div>
+            <div id="triSubSummary" class="result-sub">EV₁₀₀: 15.0 &bull; Target Locked: 15.0 EV (0.0 stop drift)</div>
+            <div class="copy-row">
+              <button id="triCopyBtn" class="btn-copy" type="button">Copy Settings</button>
+              <button id="triSendToNdBtn" class="btn-pill" type="button">Send to ND Filter &rarr;</button>
+            </div>
+          </div>
+
+          <div id="triCallout" class="status-callout ok">
+            <span><strong>EV Locked:</strong> Adjusting one dial shifts your chosen counter-dial automatically to keep scene brightness identical.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <strong>CAMERA GEEK&trade;</strong> &bull; By Wise Impressions Photography &bull; v3.0 &bull; Offline-ready PWA
+  </footer>
+
+  <!-- DPI & Viewing Distance Table Modal -->
+  <div id="dpiTableModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dpiTableTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div class="dpi-modal-brand">
+          <div class="dpi-modal-kicker">CAMERA GEEK&trade; &bull; BY WISE IMPRESSIONS</div>
+          <h3 id="dpiTableTitle">MINIMUM DPI &amp; VIEWING DISTANCE GUIDE</h3>
+          <p class="dpi-modal-sub">Large-Format Photo Print Resolution Reference &mdash; tap a DPI badge to apply</p>
+        </div>
+        <button id="closeDpiTableBtn" class="btn-pill btn-icon" type="button" aria-label="Close DPI table">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Desktop/Tablet 5-Column Chart -->
+      <div class="dpi-table-wrap">
+        <table class="dpi-table">
+          <thead>
+            <tr>
+              <th>Print Size</th>
+              <th>Typical Viewing Distance</th>
+              <th>Ideal Gallery Sweet Spot</th>
+              <th>Practical Floor / Minimum</th>
+              <th>Recommended Use &amp; Media</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Up to 11&times;14&Prime; / 13&times;19&Prime;</strong><span class="cell-sub">(Desk / Portfolio)</span></td>
+              <td><strong>1&ndash;2 Feet</strong><span class="cell-sub">(Handheld / Close)</span></td>
+              <td><button type="button" class="dpi-apply-chip gold" data-apply-dpi="300">300&ndash;360 DPI</button></td>
+              <td><button type="button" class="dpi-apply-chip" data-apply-dpi="240">240 DPI</button></td>
+              <td>Portraits, portfolios, close desk inspection</td>
+            </tr>
+            <tr>
+              <td><strong>16&times;24&Prime; to 20&times;30&Prime;</strong><span class="cell-sub">(Medium Gallery)</span></td>
+              <td><strong>3&ndash;5 Feet</strong><span class="cell-sub">(Normal Room)</span></td>
+              <td><button type="button" class="dpi-apply-chip gold" data-apply-dpi="240">200&ndash;240 DPI</button></td>
+              <td><button type="button" class="dpi-apply-chip" data-apply-dpi="150">150&ndash;180 DPI</button></td>
+              <td>Living rooms, hallways, matte/canvas</td>
+            </tr>
+            <tr>
+              <td><strong>24&times;36&Prime;</strong><span class="cell-sub">(Standard Gallery / Statement)</span></td>
+              <td><strong>5&ndash;8 Feet</strong><span class="cell-sub">(Viewing Distance)</span></td>
+              <td><button type="button" class="dpi-apply-chip gold" data-apply-dpi="200">180&ndash;200 DPI</button></td>
+              <td><button type="button" class="dpi-apply-chip" data-apply-dpi="150">150 DPI</button></td>
+              <td>Gallery walls, landscape prints</td>
+            </tr>
+            <tr>
+              <td><strong>30&times;45&Prime; to 40&times;60&Prime;</strong><span class="cell-sub">(Large Format)</span></td>
+              <td><strong>8&ndash;10+ Feet</strong><span class="cell-sub">(Lobby / Great Room)</span></td>
+              <td><button type="button" class="dpi-apply-chip gold" data-apply-dpi="180">150&ndash;180 DPI</button></td>
+              <td><button type="button" class="dpi-apply-chip" data-apply-dpi="120">120 DPI</button></td>
+              <td>Oversized statements, textured rag &amp; canvas</td>
+            </tr>
+            <tr>
+              <td><strong>Billboard / Oversized</strong><span class="cell-sub">(40&times;60&Prime;+)</span></td>
+              <td><strong>10+ Feet</strong><span class="cell-sub">(Distant Viewing)</span></td>
+              <td><button type="button" class="dpi-apply-chip gold" data-apply-dpi="150">120&ndash;150 DPI</button></td>
+              <td><button type="button" class="dpi-apply-chip" data-apply-dpi="100">90&ndash;100 DPI</button></td>
+              <td>Murals, large exhibition displays</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Stacked Cards (390px friendly) -->
+      <div class="dpi-mobile-cards">
+        <div class="dpi-mcard">
+          <div class="dpi-mcard-head">
+            <strong>Up to 11&times;14&Prime; / 13&times;19&Prime; (Portfolio)</strong>
+            <span>1&ndash;2 ft &bull; Close</span>
+          </div>
+          <div class="dpi-mcard-chips">
+            <button type="button" class="dpi-apply-chip gold" data-apply-dpi="300">Sweet Spot: 300&ndash;360 DPI</button>
+            <button type="button" class="dpi-apply-chip" data-apply-dpi="240">Floor: 240 DPI</button>
+          </div>
+          <p>Portraits, portfolios, close desk inspection</p>
+        </div>
+
+        <div class="dpi-mcard">
+          <div class="dpi-mcard-head">
+            <strong>16&times;24&Prime; to 20&times;30&Prime; (Medium Gallery)</strong>
+            <span>3&ndash;5 ft &bull; Room</span>
+          </div>
+          <div class="dpi-mcard-chips">
+            <button type="button" class="dpi-apply-chip gold" data-apply-dpi="240">Sweet Spot: 200&ndash;240 DPI</button>
+            <button type="button" class="dpi-apply-chip" data-apply-dpi="150">Floor: 150&ndash;180 DPI</button>
+          </div>
+          <p>Living rooms, hallways, matte/canvas</p>
+        </div>
+
+        <div class="dpi-mcard">
+          <div class="dpi-mcard-head">
+            <strong>24&times;36&Prime; (Standard Gallery / Statement)</strong>
+            <span>5&ndash;8 ft &bull; Wall</span>
+          </div>
+          <div class="dpi-mcard-chips">
+            <button type="button" class="dpi-apply-chip gold" data-apply-dpi="200">Sweet Spot: 180&ndash;200 DPI</button>
+            <button type="button" class="dpi-apply-chip" data-apply-dpi="150">Floor: 150 DPI</button>
+          </div>
+          <p>Gallery walls, landscape prints</p>
+        </div>
+
+        <div class="dpi-mcard">
+          <div class="dpi-mcard-head">
+            <strong>30&times;45&Prime; to 40&times;60&Prime; (Large Format)</strong>
+            <span>8&ndash;10+ ft &bull; Lobby</span>
+          </div>
+          <div class="dpi-mcard-chips">
+            <button type="button" class="dpi-apply-chip gold" data-apply-dpi="180">Sweet Spot: 150&ndash;180 DPI</button>
+            <button type="button" class="dpi-apply-chip" data-apply-dpi="120">Floor: 120 DPI</button>
+          </div>
+          <p>Oversized statements, textured rag &amp; canvas</p>
+        </div>
+
+        <div class="dpi-mcard">
+          <div class="dpi-mcard-head">
+            <strong>Billboard / Oversized (40&times;60&Prime;+)</strong>
+            <span>10+ ft &bull; Distant</span>
+          </div>
+          <div class="dpi-mcard-chips">
+            <button type="button" class="dpi-apply-chip gold" data-apply-dpi="150">Sweet Spot: 120&ndash;150 DPI</button>
+            <button type="button" class="dpi-apply-chip" data-apply-dpi="100">Floor: 90&ndash;100 DPI</button>
+          </div>
+          <p>Murals, large exhibition displays</p>
+        </div>
+      </div>
+
+      <div class="dpi-notes-grid">
+        <div class="dpi-note-card">
+          <h4>THE 150 DPI RULE</h4>
+          <p>At 5+ feet viewing distance, 150 DPI is the standard practical floor before visible softness. Human eyes cannot resolve pixelation from this distance.</p>
+        </div>
+        <div class="dpi-note-card">
+          <h4>PAPER &amp; TEXTURE NOTE</h4>
+          <p>Textured cotton rag, matte, and canvas diffuse ink, forgiving lower DPI. Glossy, luster, and metallic show pixel edges sooner and benefit from higher DPI.</p>
+        </div>
+      </div>
+
+      <div class="dpi-modal-footer">
+        Formula: Inches &times; DPI = Pixels &bull; Camera Geek&trade; by Wise Impressions &bull; Studio Print Reference
+      </div>
     </div>
-</div>
+  </div>
 
-<script>
-    function parseShutter(val) {
-        val = val.trim();
-        if (val.includes('/')) {
-            let parts = val.split('/');
-            return parseFloat(parts[0]) / parseFloat(parts[1]);
-        }
-        return parseFloat(val);
-    }
+  <!-- Print & Install Guide Modal -->
+  <div id="guideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="guideTitle">Print DPI &amp; Install Guide</h3>
+        <button id="closeGuideBtn" class="btn-pill btn-icon" type="button" aria-label="Close guide">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
 
-    function formatShutter(seconds) {
-        if (seconds >= 1) {
-            return seconds.toFixed(1) + "s";
-        } else {
-            let denom = Math.round(1 / seconds);
-            return "1/" + denom + "s";
-        }
-    }
+      <div id="appleHelperBox" class="apple-helper-box" hidden>
+        <h4 id="appleHelperTitle">Apple Quick Install</h4>
+        <p id="appleHelperDesc"></p>
+        <div class="apple-helper-actions">
+          <button id="appleShareBtn" class="btn-pill gold" type="button" hidden>Open Share Sheet</button>
+          <button id="copyAppUrlBtn" class="btn-pill" type="button">Copy App URL</button>
+        </div>
+      </div>
 
-    function calculateExposure() {
-        let scene = document.getElementById('sceneType').value;
-        let shutterInput = document.getElementById('baseShutter').value;
-        let apertureInput = document.getElementById('baseAperture').value;
-        let isoInput = parseInt(document.getElementById('baseIso').value);
-        let bias = parseFloat(document.getElementById('highlightBias').value);
-        let focalLength = parseFloat(document.getElementById('focalLength').value) || 24;
+      <div class="guide-block">
+        <h4>Install on Windows PC, Mac, Android, or iPhone</h4>
+        <ul>
+          <li><strong>Windows &amp; Mac (Chrome / Edge):</strong> Click the <em>Install</em> button in the header (or the install icon in the address bar) for a 1-click desktop app install.</li>
+          <li><strong>Mac (Safari on macOS Sonoma+):</strong> Safari blocks websites from auto-installing, so click <strong>File &rarr; Add to Dock&hellip;</strong> in Safari&rsquo;s top menu bar (or click the toolbar <em>Share</em> icon &rarr; <em>Add to Dock</em>).</li>
+          <li><strong>iPhone / iPad (Safari):</strong> Tap <em>Open Share Sheet</em> above (or Safari&rsquo;s <em>Share</em> icon) &rarr; <em>Add to Home Screen</em>.</li>
+          <li><strong>Android (Chrome):</strong> Tap <em>Install</em> in the header/banner or Chrome menu &rarr; <em>Install app</em>.</li>
+        </ul>
+      </div>
 
-        let baseSeconds = parseShutter(shutterInput);
-        
-        let biasFactor = Math.pow(2, bias);
-        let adjustedSeconds = baseSeconds * biasFactor;
+      <div class="guide-block">
+        <h4>Print Workflow &amp; Aspect Ratio Reference</h4>
+        <ul>
+          <li><strong>360 DPI (Photo Inkjet Native):</strong> Matches native high-res inkjet drivers when printing without driver resampling.</li>
+          <li><strong>300 DPI (Gallery Standard):</strong> Industry benchmark for close-up inspection on archival matte, rag, luster, and metallic papers.</li>
+          <li><strong>240 DPI (Large Fine Art):</strong> Clean, sharp detail for 16&times;20 through 24&times;36 prints without aggressive upscaling.</li>
+          <li><strong>150&ndash;180 DPI (Wall / Viewing Distance):</strong> Ideal for statement prints viewed from 3+ feet away.</li>
+          <li><strong>Native Aspect Ratios:</strong> Full-frame &amp; APS-C sensors shoot <strong>3:2</strong> (4&times;6, 8&times;12, 12&times;18, 16&times;24, 24&times;36); Micro Four Thirds, Medium Format &amp; smartphones shoot <strong>4:3</strong> (6&times;8, 9&times;12, 12&times;16, 18&times;24).</li>
+        </ul>
+      </div>
 
-        let filterStops = 0;
-        if (document.getElementById('cplFilter').checked) {
-            filterStops += 1;
-        }
-        filterStops += parseInt(document.getElementById('ndFilter').value) || 0;
+      <div class="update-box">
+        <div>
+          <h4>App Version &amp; Updates</h4>
+          <p id="updateStatusText">Installed version: <strong>v3.0</strong> &bull; Updates automatically online.</p>
+        </div>
+        <button id="checkUpdateBtn" class="btn-pill gold" type="button">Check for Update</button>
+      </div>
+    </div>
+  </div>
 
-        let finalSeconds = adjustedSeconds * Math.pow(2, filterStops);
+  <div id="toast" class="toast" role="status" aria-live="polite">Copied!</div>
 
-        let tipText = "";
-        if (scene === 'sunset') {
-            tipText = "<strong>Tip:</strong> Watch the live histogram closely. Clipping highlights in the sun or bright clouds is irreversible in post; protect the highlights and lift shadows later.";
-        } else if (scene === 'waterfall') {
-            tipText = "<strong>Tip:</strong> ND filter stacking active. Ensure your tripod is weighted down and mirror lock-up or self-timer is enabled to eliminate micro-vibrations.";
-        } else if (scene === 'nightscape') {
-            let maxAstroSeconds = Math.round(500 / focalLength);
-            tipText = `<strong>Astro Tip:</strong> At ${focalLength}mm, the 500 rule suggests keeping your shutter under ~${maxAstroSeconds}s to avoid noticeable star trailing.`;
-        } else {
-            tipText = "<strong>Tip:</strong> Keep an eye on your blinkies to ensure shadow noise remains manageable while retaining highlight details.";
-        }
-
-        document.getElementById('resultsSection').style.display = 'block';
-        document.getElementById('resComp').innerText = bias + " EV";
-        document.getElementById('resShutter').innerText = formatShutter(finalSeconds);
-        document.getElementById('resAperture').innerText = apertureInput;
-        document.getElementById('resIso').innerText = isoInput;
-
-        if (scene === 'nightscape') {
-            document.getElementById('focalResultItem').style.display = 'flex';
-            document.getElementById('resAstroShutter').innerText = "~" + Math.round(500 / focalLength) + "s max";
-        } else {
-            document.getElementById('focalResultItem').style.display = 'none';
-        }
-
-        document.getElementById('resTip').innerHTML = tipText;
-    }
-
-    function copyResults() {
-        let comp = document.getElementById('resComp').innerText;
-        let shutter = document.getElementById('resShutter').innerText;
-        let aperture = document.getElementById('resAperture').innerText;
-        let iso = document.getElementById('resIso').innerText;
-
-        let summary = `--- Field Exposure Results ---\n` +
-                      `Comp: ${comp}\n` +
-                      `Shutter: ${shutter}\n` +
-                      `Aperture: ${aperture}\n` +
-                      `ISO: ${iso}`;
-
-        navigator.clipboard.writeText(summary).then(() => {
-            alert("Results copied to clipboard!");
-        }).catch(err => {
-            console.error('Failed to copy: ', err);
-        });
-    }
-</script>
-
+  <script src="./app.js"></script>
 </body>
 </html>

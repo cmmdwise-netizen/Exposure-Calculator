@@ -1,16 +1,15 @@
-# Exposure-Calculator
-A mobile-friendly field exposure and dynamic range calculator for landscape photographers. Instantly compute highlight-protection EV bias, shutter adjustments, copy settings to your clipboard, and access AI field advice offline.
+# Camera Geek™ — Field & Print Studio
 
-# Field Exposure & Dynamic Range Calculator
+**By Wise Impressions Photography** • Live at [`calculator.wiseimpressions.com`](https://calculator.wiseimpressions.com)
 
-A lightweight, mobile-friendly web utility designed for landscape and nature photographers to calculate precise exposure adjustments and dynamic range strategies in the field.
+An offline-ready Progressive Web App (PWA) for photographers combining five field and print studio tools in one interface with zero external dependencies:
 
-## Features
-- **Scene-Specific Adjustments:** Tailored calculations for sunsets, waterfalls, general landscapes, and nightscapes.
-- **Highlight Protection Bias:** Easily apply EV compensation (e.g., -2/3 EV) to protect critical highlights in high-contrast scenes.
-- **Copy Results:** One-tap button to copy your exposure settings to your device clipboard.
-- **AI Integration:** Direct link to consult Gemini for advanced field advice.
-- **Offline Capable:** Runs locally in any web browser or via GitHub Pages.
+1. **Print → Pixels:** Calculate exact export pixel dimensions, megapixels, aspect ratio, estimated TIFF/JPEG file sizes, visual frame preview, and universal camera sensor coverage checks across 12 common print & native aspect-ratio presets.
+2. **Pixels → Max Print:** Find maximum print sizes across 360 / 300 / 240 / 150 DPI tiers and view compatible retail & fine-art frames sorted with native `No crop` matches first.
+3. **Field Exposure:** Calculate target shutter speed with highlight-protection EV bias, Circular Polarizer (`+1 Stop`), Neutral Density filter stacking (3–15 stops), scene-specific field tips, and Astro 500-Rule guidance.
+4. **Field of View:** Compute horizontal, vertical, and diagonal FOV, 35mm equivalent focal length, subject coverage at distance (`ft` / `m`), crop-adjusted 500-Rule limit, and visual 35mm Full-Frame comparison across major camera brands/formats or custom sensors.
+5. **Exposure Triangle:** Interactive SVG Exposure Triangle with `EV₁₀₀` lock, selectable auto-compensating dial (`Shutter`, `Aperture`, or `ISO`), `1/3-Stop` & `Full-Stop` modes, 8 lighting presets, live trade-off cues, and one-tap handoff to the ND / Exposure tab.
 
-## Usage
-Simply open the hosted GitHub Pages link on your phone or computer, select your scene type, enter your base meter readings, and calculate your target settings!
+## Local Development
+
+Run `serve.ps1` on Windows (`http://localhost:8470/`) or serve the root directory over any static HTTPS/localhost server.
